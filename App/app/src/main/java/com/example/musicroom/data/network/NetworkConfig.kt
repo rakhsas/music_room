@@ -38,13 +38,7 @@ object NetworkConfig {
     }
 
     private val compiledDefaultBaseUrl: String
-        get() = when (DEPLOYMENT_TYPE) {
-            "CODESPACES" -> CODESPACES_BASE_URL
-            "LOCAL" -> LOCAL_BASE_URL_PHYSICAL // or LOCAL_BASE_URL_EMULATOR for emulator
-            "STAGING" -> STAGING_BASE_URL
-            "PRODUCTION" -> PRODUCTION_BASE_URL
-            else -> CODESPACES_BASE_URL
-        }
+        get() = BuildConfig.BASE_URL.trimEnd('/')
 
     /**
      * Get the base URL: a runtime override set via [setBaseUrlOverride] if present,

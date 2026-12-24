@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EventsService } from '../events/events.service';
-import { JamendoService } from '../music/jamendo.service';
+import { DeezerService } from '../music/deezer.service';
 import { PlaylistsService } from '../playlists/playlists.service';
 import { User } from '../users/user.entity';
 
@@ -8,16 +8,16 @@ import { User } from '../users/user.entity';
 export class HomeService {
   constructor(
     private readonly playlists: PlaylistsService,
-    private readonly jamendo: JamendoService,
+    private readonly deezer: DeezerService,
     private readonly events: EventsService,
   ) {}
 
   async getHome(user: User) {
     const [userPlaylists, recommendedSongs, popularSongs, popularArtists, events] = await Promise.all([
       this.playlists.myPlaylists(user).catch(() => ({ playlists: [], count: 0 })),
-      this.jamendo.relatedForGenres(user.genres, 5).catch(() => ({ results: [] })),
-      this.jamendo.randomSongs(5).catch(() => ({ results: [] })),
-      this.jamendo.popularArtists(5).catch(() => ({ results: [] })),
+      this.deezer.relatedForGenres(user.genres, 5).catch(() => ({ results: [] })),
+      this.deezer.randomSongs(5).catch(() => ({ results: [] })),
+      this.deezer.popularArtists(5).catch(() => ({ results: [] })),
       this.events.list().catch(() => []),
     ]);
 

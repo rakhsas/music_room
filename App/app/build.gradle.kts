@@ -63,7 +63,15 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", "\"http://172.26.79.8:8000\"")
+            val apiUrl = project.findProperty("API_BASE_URL")
+            ?: "http://10.0.2.2:8000"
+
+                buildConfigField(
+                    "String",
+                    "BASE_URL",
+                    "\"$apiUrl\""
+                )
+
             buildConfigField("Boolean", "IS_DEBUG", "true")
         }
         release {

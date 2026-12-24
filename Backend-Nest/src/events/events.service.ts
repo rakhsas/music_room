@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { JamendoService } from '../music/jamendo.service';
+import { DeezerService } from '../music/deezer.service';
 import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
 import { assertPremium } from '../users/subscription';
@@ -23,7 +23,7 @@ export class EventsService {
   constructor(
     @InjectRepository(Events) private readonly repo: Repository<Events>,
     private readonly users: UsersService,
-    private readonly jamendo: JamendoService,
+    private readonly deezer: DeezerService,
   ) {}
 
   private async load(id: number): Promise<Events> {
@@ -232,10 +232,22 @@ export class EventsService {
       if (!(event.organizerId === user.id || this.isAttendee(event, user.id))) {
         throw new ForbiddenException('Only attendees can add tracks');
       }
-      if (event.songs.includes(String(trackId))) return { message: 'Track already in event' };
 
-      event.songs.push(String(trackId));
+      const normalizedId = String(trackId).trim();
+
+      // Validate Deezer track ID format
+      if (!/^[1-9]\d*$/.test(normalizedId)) {
+        throw new BadRequestException('Invalid Deezer track ID');
+      }
+
+      if (event.songs.includes(normalizedId)) {
+        return { message: 'Track already in event' };
+      }
+
+      event.songs.push(normalizedId);
+
       await save(event);
+
       return { message: 'Track added successfully' };
     });
   }
@@ -256,15 +268,15 @@ export class EventsService {
     const event = await this.load(id);
     if (!this.canView(event, actor?.id)) throw new ForbiddenException('Access denied');
 
-    const jamendoData = await this.jamendo.tracksByIds(event.songs).catch((e) => {
+    const deezerData = await this.deezer.tracksByIds(event.songs).catch((e) => {
       // Swallowing this used to return `{results: []}`, which looked exactly like "this event
       // has no tracks" to the caller and silently wiped out the track list in the app on every
-      // transient Jamendo hiccup (e.g. right after a vote/unvote triggers a refetch). Surface it
+      // transient Deezer hiccup (e.g. right after a vote/unvote triggers a refetch). Surface it
       // as a real failure instead so the app keeps showing the last-known track list.
-      this.logger.error(`Jamendo tracksByIds failed for event ${id}: ${e?.message ?? e}`);
-      throw new BadGatewayException('Failed to fetch track details from Jamendo');
+      this.logger.error(`Deezer tracksByIds failed for event ${id}: ${e?.message ?? e}`);
+      throw new BadGatewayException('Failed to fetch track details from Deezer');
     });
-    const tracks = (jamendoData.results ?? []).map((track: any) => ({
+    const tracks = (deezerData.results ?? []).map((track: any) => ({
       ...track,
       votes: (event.trackVotes[String(track.id)] ?? []).length,
     }));

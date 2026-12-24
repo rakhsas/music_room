@@ -1,7 +1,7 @@
 import { BadGatewayException, BadRequestException, ForbiddenException, forwardRef, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { JamendoService } from '../music/jamendo.service';
+import { DeezerService } from '../music/deezer.service';
 import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
 import { assertPremium } from '../users/subscription';
@@ -17,7 +17,7 @@ export class PlaylistsService {
   constructor(
     @InjectRepository(Playlist) private readonly repo: Repository<Playlist>,
     private readonly users: UsersService,
-    private readonly jamendo: JamendoService,
+    private readonly deezer: DeezerService,
     @Inject(forwardRef(() => PlaylistsGateway)) private readonly gateway: PlaylistsGateway,
   ) {}
 
@@ -303,25 +303,36 @@ export class PlaylistsService {
   }
 
   async getTracks(id: number, userId?: number) {
-    const p = await this.load(id);
-    if (!this.canView(p, userId)) throw new ForbiddenException('Access denied');
-    const jamendoData = await this.jamendo.tracksByIds(p.tracks).catch((e) => {
-      this.logger.error(`Jamendo tracksByIds failed for playlist ${id}: ${e?.message ?? e}`);
-      throw new BadGatewayException('Failed to fetch track details from Jamendo');
-    });
-    return {
-      playlistInfo: {
-        id: p.id,
-        name: p.name,
-        owner: p.owner.fullName,
-        trackCount: p.tracks.length,
-        isPublic: p.isPublic,
-        followersCount: p.followers.length,
-      },
-      // Jamendo returns its own order - re-sort so reorders actually show.
-      tracks: (jamendoData.results ?? []).sort((a: any, b: any) => p.tracks.indexOf(String(a.id)) - p.tracks.indexOf(String(b.id))),
-    };
+  const p = await this.load(id);
+
+  if (!this.canView(p, userId)) {
+    throw new ForbiddenException('Access denied');
   }
+  console.log('Playlist tracks:', p.tracks);
+  const deezerData = await this.deezer
+    .tracksByIds(p.tracks)
+    .catch((e) => {
+      this.logger.error(
+        `Deezer tracksByIds failed for playlist ${id}: ${e?.message ?? e}`,
+      );
+
+      throw new BadGatewayException(
+        'Failed to fetch track details from Deezer',
+      );
+    });
+
+  return {
+    playlistInfo: {
+      id: p.id,
+      name: p.name,
+      owner: p.owner.fullName,
+      trackCount: p.tracks.length,
+      isPublic: p.isPublic,
+      followersCount: p.followers.length,
+    },
+    tracks: deezerData.results ?? [],
+  };
+}
 
   async reorderTracks(user: User, id: number, order: string[]) {
     const tracks = await this.mutate(id, async (p, save) => {

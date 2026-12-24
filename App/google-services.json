@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "173340892812",
+    "project_id": "music-room-468817",
+    "storage_bucket": "music-room-468817.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:173340892812:android:3e6fd39f5742eca947e5a9",
+        "android_client_info": {
+          "package_name": "com.example.musicroom"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "173340892812-qo1ks3roj94j8hfochej85bnjvcadabl.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.musicroom",
+            "certificate_hash": "e4b256a716f99f99e197fefc5f1983989448ff23"
+          }
+        },
+        {
+          "client_id": "173340892812-7h9nfr83mlgbfkr02gd07g7l5dsg9cq3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDILVZYaS5DiPeifpHVC0-g9oZpAqga9X4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "173340892812-7h9nfr83mlgbfkr02gd07g7l5dsg9cq3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
